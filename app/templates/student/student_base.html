@@ -1,0 +1,31 @@
+{% extends "dashboard_base.html" %}
+
+{% block sidebar_links %}
+  <a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">
+    <i class="bi bi-speedometer2"></i>Dashboard
+  </a>
+  <a class="nav-link {% if request.endpoint in ('student.profile', 'student.edit_profile') %}active{% endif %}" href="{{ url_for('student.profile') }}">
+    <i class="bi bi-person-badge"></i>My Profile
+  </a>
+  <a class="nav-link {% if request.endpoint == 'student.resume' %}active{% endif %}" href="{{ url_for('student.resume') }}">
+    <i class="bi bi-file-earmark-pdf"></i>Resume Management
+  </a>
+  <a class="nav-link {% if request.endpoint == 'student.browse_jobs' %}active{% endif %}" href="{{ url_for('student.browse_jobs') }}">
+    <i class="bi bi-search"></i>Browse Jobs
+  </a>
+  <a class="nav-link {% if request.endpoint == 'student.recommended_jobs' %}active{% endif %}" href="{{ url_for('student.recommended_jobs') }}">
+    <i class="bi bi-stars"></i>Recommended Jobs
+  </a>
+  <a class="nav-link {% if request.endpoint in ('student.applications', 'student.application_detail') %}active{% endif %}" href="{{ url_for('student.applications') }}">
+    <i class="bi bi-send-check"></i>My Applications
+  </a>
+  <a class="nav-link {% if request.endpoint == 'student.notifications' %}active{% endif %}" href="{{ url_for('student.notifications') }}">
+    <i class="bi bi-bell"></i>Notifications
+    {% if current_user.unread_notifications_count > 0 %}
+      <span class="badge rounded-pill text-bg-danger ms-auto">{{ current_user.unread_notifications_count }}</span>
+    {% endif %}
+  </a>
+  <a class="nav-link {% if request.endpoint == 'student.settings' %}active{% endif %}" href="{{ url_for('student.settings') }}">
+    <i class="bi bi-gear"></i>Account Settings
+  </a>
+{% endblock %}

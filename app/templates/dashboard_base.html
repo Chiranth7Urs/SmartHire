@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block page_wrapper %}
+<main class="dashboard-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="dashboard-sidebar d-none d-lg-block">
+    <div class="px-2 mb-3">
+      <div class="small text-uppercase text-muted fw-bold">{{ current_user.role|title }} Workspace</div>
+      <div class="fw-semibold text-truncate">{{ current_user.full_name }}</div>
+      <div class="small text-muted text-truncate">{{ current_user.email }}</div>
+    </div>
+    <hr class="my-2">
+    <nav class="nav flex-column">
+      {% block sidebar_links %}{% endblock %}
+    </nav>
+  </aside>
+
+  <!-- Main Dashboard Area -->
+  <div class="dashboard-content">
+    <!-- Mobile Sidebar Trigger -->
+    <div class="d-lg-none mb-3">
+      <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+        <i class="bi bi-list me-1"></i>Menu
+      </button>
+    </div>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom">
+        <h6 class="offcanvas-title fw-bold">{{ current_user.role|title }} Menu</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body">
+        <nav class="nav flex-column dashboard-sidebar border-0 w-100 p-0">
+          {{ self.sidebar_links() }}
+        </nav>
+      </div>
+    </div>
+
+    {% include 'components/_flashes.html' %}
+    {% block dashboard_content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

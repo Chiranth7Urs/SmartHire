@@ -1,0 +1,77 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Platform Analytics – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Platform Analytics &amp; Activity</h1>
+  <p class="text-muted small mb-0">Detailed breakdown of user roles, job distribution, application outcomes, and contact inquiries.</p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3">User Role Distribution</h6>
+      <div style="height: 240px;"><canvas id="rolesChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3">Job Types</h6>
+      <div style="height: 240px;"><canvas id="jobTypesChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3">Application Pipeline</h6>
+      <div style="height: 240px;"><canvas id="appStatusChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="card-modern p-4">
+  <h5 class="fw-bold mb-3">Recent Contact Inquiries</h5>
+  {% for msg in contact_messages %}
+    <div class="border-bottom py-2">
+      <div class="d-flex justify-content-between">
+        <strong>{{ msg.subject }}</strong>
+        <span class="small text-muted">{{ msg.created_at.strftime('%b %d, %Y') }}</span>
+      </div>
+      <div class="small text-primary">{{ msg.name }} ({{ msg.email }})</div>
+      <p class="small text-secondary mb-0 mt-1">{{ msg.message }}</p>
+    </div>
+  {% else %}
+    <p class="small text-muted mb-0">No contact form inquiries yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  new Chart(document.getElementById("rolesChart"), {
+    type: "pie",
+    data: {
+      labels: {{ role_counts.keys()|list|tojson }},
+      datasets: [{ data: {{ role_counts.values()|list|tojson }}, backgroundColor: ["#2563eb", "#10b981", "#0f172a"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+  new Chart(document.getElementById("jobTypesChart"), {
+    type: "bar",
+    data: {
+      labels: {{ job_type_counts.keys()|list|tojson }},
+      datasets: [{ label: "Jobs", data: {{ job_type_counts.values()|list|tojson }}, backgroundColor: "#0ea5e9", borderRadius: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  new Chart(document.getElementById("appStatusChart"), {
+    type: "doughnut",
+    data: {
+      labels: {{ app_status_counts.keys()|list|tojson }},
+      datasets: [{ data: {{ app_status_counts.values()|list|tojson }}, backgroundColor: ["#64748b", "#0ea5e9", "#2563eb", "#ef4444", "#10b981"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+});
+</script>
+{% endblock %}

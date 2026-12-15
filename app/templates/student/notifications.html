@@ -1,0 +1,44 @@
+{% extends "student/student_base.html" %}
+{% block title %}Notifications – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Notifications</h1>
+    <p class="text-muted small mb-0">Stay updated on application status changes and system alerts.</p>
+  </div>
+  {% if notifications %}
+    <form method="post" action="{{ url_for('student.mark_all_notifications_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-check2-all me-1"></i>Mark All Read</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="card-modern p-3">
+  {% for n in notifications %}
+    <div class="p-3 rounded-3 mb-2 border {% if not n.is_read %}bg-primary bg-opacity-10 border-primary-subtle{% endif %}">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fw-bold">{{ n.title }} {% if not n.is_read %}<span class="badge text-bg-primary ms-1">New</span>{% endif %}</div>
+          <p class="small text-secondary mb-1">{{ n.message }}</p>
+          <div class="small text-muted">{{ n.created_at.strftime('%b %d, %Y at %H:%M UTC') }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          {% if n.link_url %}
+            <a href="{{ n.link_url }}" class="btn btn-light btn-sm">Open</a>
+          {% endif %}
+          {% if not n.is_read %}
+            <form method="post" action="{{ url_for('student.mark_notification_read', notif_id=n.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Mark Read</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">You have no notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

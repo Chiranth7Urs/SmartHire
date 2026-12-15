@@ -1,0 +1,56 @@
+{% extends "student/student_base.html" %}
+{% block title %}Resume Management – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Resume Management</h1>
+  <p class="text-muted small mb-0">Upload your resume in PDF format (up to 5 MB). Files are stored privately and shared only with recruiters for jobs you apply to.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">Upload New Resume</h5>
+      <form method="post" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.resume.label(class="form-label fw-semibold") }}
+          {{ form.resume(class="form-control", accept=".pdf,application/pdf") }}
+          {% for err in form.resume.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">Current Resume</h5>
+      {% if profile.resume_filename %}
+        <div class="p-3 rounded-3 bg-light border mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-file-earmark-pdf-fill text-danger fs-2"></i>
+            <div class="min-w-0">
+              <div class="fw-semibold text-truncate">{{ profile.resume_original_name }}</div>
+              {% if profile.resume_uploaded_at %}
+                <div class="small text-muted">Uploaded {{ profile.resume_uploaded_at.strftime('%b %d, %Y at %H:%M UTC') }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('student.download_resume') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-download me-1"></i>Download Resume</a>
+          <form method="post" action="{{ url_for('student.delete_resume') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete Resume</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="text-muted small">
+          <i class="bi bi-info-circle me-1"></i>You have not uploaded a PDF resume yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

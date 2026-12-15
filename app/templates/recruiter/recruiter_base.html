@@ -1,0 +1,31 @@
+{% extends "dashboard_base.html" %}
+
+{% block sidebar_links %}
+  <a class="nav-link {% if request.endpoint == 'recruiter.dashboard' %}active{% endif %}" href="{{ url_for('recruiter.dashboard') }}">
+    <i class="bi bi-speedometer2"></i>Dashboard
+  </a>
+  <a class="nav-link {% if request.endpoint in ('recruiter.company_profile', 'recruiter.edit_company_profile') %}active{% endif %}" href="{{ url_for('recruiter.company_profile') }}">
+    <i class="bi bi-building"></i>Company Profile
+  </a>
+  <a class="nav-link {% if request.endpoint in ('recruiter.manage_jobs', 'recruiter.edit_job') %}active{% endif %}" href="{{ url_for('recruiter.manage_jobs') }}">
+    <i class="bi bi-briefcase"></i>Manage Jobs
+  </a>
+  <a class="nav-link {% if request.endpoint == 'recruiter.create_job' %}active{% endif %}" href="{{ url_for('recruiter.create_job') }}">
+    <i class="bi bi-plus-circle"></i>Post a Job
+  </a>
+  <a class="nav-link {% if request.endpoint in ('recruiter.applicants', 'recruiter.applicant_detail') %}active{% endif %}" href="{{ url_for('recruiter.applicants') }}">
+    <i class="bi bi-people"></i>Applicants
+  </a>
+  <a class="nav-link {% if request.endpoint == 'recruiter.analytics' %}active{% endif %}" href="{{ url_for('recruiter.analytics') }}">
+    <i class="bi bi-bar-chart-line"></i>Analytics
+  </a>
+  <a class="nav-link {% if request.endpoint == 'recruiter.notifications' %}active{% endif %}" href="{{ url_for('recruiter.notifications') }}">
+    <i class="bi bi-bell"></i>Notifications
+    {% if current_user.unread_notifications_count > 0 %}
+      <span class="badge rounded-pill text-bg-danger ms-auto">{{ current_user.unread_notifications_count }}</span>
+    {% endif %}
+  </a>
+  <a class="nav-link {% if request.endpoint == 'recruiter.settings' %}active{% endif %}" href="{{ url_for('recruiter.settings') }}">
+    <i class="bi bi-gear"></i>Account Settings
+  </a>
+{% endblock %}

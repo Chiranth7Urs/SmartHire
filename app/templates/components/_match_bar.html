@@ -1,0 +1,17 @@
+{% if match_info %}
+  {% if match_info.has_requirements %}
+    <div class="mb-2">
+      <div class="d-flex justify-content-between align-items-center small mb-1">
+        <span class="fw-semibold text-muted"><i class="bi bi-stars text-primary me-1"></i>Rule-Based Skill Match</span>
+        <span class="badge text-bg-{{ match_info.badge_class }}">{{ match_info.match_percentage }}%</span>
+      </div>
+      <div class="progress" style="height: 7px;">
+        <div class="progress-bar bg-{{ match_info.badge_class }}" role="progressbar" style="width: {{ match_info.match_percentage }}%;"></div>
+      </div>
+    </div>
+  {% else %}
+    <div class="small text-muted mb-2">
+      <i class="bi bi-info-circle me-1"></i>No specific required skills listed
+    </div>
+  {% endif %}
+{% endif %}

@@ -1,0 +1,45 @@
+{% extends "recruiter/recruiter_base.html" %}
+{% block title %}Company Profile – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Company Profile</h1>
+    <p class="text-muted small mb-0">How candidates see your organization on SmartHire.</p>
+  </div>
+  <a href="{{ url_for('recruiter.edit_company_profile') }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit Company Profile</a>
+</div>
+
+<div class="card-modern p-4 p-lg-5">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="company-logo-box" style="width: 72px; height: 72px; font-size: 1.5rem;">
+      {% if profile.logo_filename %}
+        <img src="{{ url_for('static', filename='uploads/logos/' + profile.logo_filename) }}" alt="{{ profile.company_name }}">
+      {% else %}
+        {{ profile.company_name[:2]|upper }}
+      {% endif %}
+    </div>
+    <div>
+      <h2 class="h4 fw-bold mb-1">{{ profile.company_name }}</h2>
+      {% if profile.company_tagline %}<div class="text-primary small fw-medium">{{ profile.company_tagline }}</div>{% endif %}
+      <div class="small text-muted mt-1">
+        <i class="bi bi-geo-alt me-1"></i>{{ profile.company_location or "Location not specified" }}
+        {% if profile.industry %} &middot; {{ profile.industry }}{% endif %}
+        {% if profile.company_size %} &middot; {{ profile.company_size }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <h5 class="fw-bold">About Company</h5>
+  <p class="text-secondary mb-4">{{ profile.company_description or "No company description added yet." }}</p>
+
+  <div class="row g-3 small">
+    <div class="col-md-4"><strong>Recruiter Contact:</strong> {{ current_user.full_name }}</div>
+    <div class="col-md-4"><strong>Phone:</strong> {{ profile.phone or "Not provided" }}</div>
+    <div class="col-md-4"><strong>Open Roles:</strong> {{ open_jobs_count }}</div>
+    {% if profile.company_website %}
+      <div class="col-12"><strong>Website:</strong> <a href="{{ profile.company_website }}" target="_blank" rel="noopener">{{ profile.company_website }}</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

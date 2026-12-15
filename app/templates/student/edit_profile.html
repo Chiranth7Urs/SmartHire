@@ -1,0 +1,177 @@
+{% extends "student/student_base.html" %}
+{% block title %}Edit Profile – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Edit Profile</h1>
+    <p class="text-muted small mb-0">Keep your skills, education, projects, and experience up to date.</p>
+  </div>
+  <a href="{{ url_for('student.profile') }}" class="btn btn-outline-secondary btn-sm">Back to Profile</a>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="card-modern p-4 mb-4">
+    <h5 class="fw-bold mb-3">Basic Information &amp; Skills</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        {{ form.full_name.label(class="form-label fw-semibold") }}
+        {{ form.full_name(class="form-control") }}
+        {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.headline.label(class="form-label fw-semibold") }}
+        {{ form.headline(class="form-control", placeholder="e.g., B.Tech CS Student | Python Developer") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.phone.label(class="form-label fw-semibold") }}
+        {{ form.phone(class="form-control", placeholder="+91-9876543210") }}
+      </div>
+      <div class="col-md-6">
+        {{ form.location.label(class="form-label fw-semibold") }}
+        {{ form.location(class="form-control", placeholder="City, Country") }}
+      </div>
+      <div class="col-12">
+        {{ form.skills.label(class="form-label fw-semibold") }}
+        {{ form.skills(class="form-control", placeholder="Python, Flask, SQL, HTML, CSS, JavaScript, Git") }}
+        <div class="form-text">Separate skills with commas. These are used directly for rule-based job matching.</div>
+      </div>
+      <div class="col-12">
+        {{ form.bio.label(class="form-label fw-semibold") }}
+        {{ form.bio(class="form-control", rows=3, placeholder="Summarize your career interests and strengths...") }}
+      </div>
+      <div class="col-md-4">
+        {{ form.linkedin_url.label(class="form-label fw-semibold") }}
+        {{ form.linkedin_url(class="form-control", placeholder="https://linkedin.com/in/...") }}
+        {% for err in form.linkedin_url.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.github_url.label(class="form-label fw-semibold") }}
+        {{ form.github_url(class="form-control", placeholder="https://github.com/...") }}
+        {% for err in form.github_url.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.portfolio_url.label(class="form-label fw-semibold") }}
+        {{ form.portfolio_url(class="form-control", placeholder="https://yourportfolio.com") }}
+        {% for err in form.portfolio_url.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Education -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Education</h5>
+      <button type="button" class="btn btn-outline-primary btn-sm" data-repeater-add="education-list"><i class="bi bi-plus-lg me-1"></i>Add Education</button>
+    </div>
+    <div id="education-list">
+      {% for edu in profile.education %}
+        <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+          <div class="col-md-4"><label class="form-label small">Degree</label><input type="text" name="degree[]" value="{{ edu.degree }}" class="form-control form-control-sm" placeholder="B.Tech CS"></div>
+          <div class="col-md-4"><label class="form-label small">Institution</label><input type="text" name="institution[]" value="{{ edu.institution }}" class="form-control form-control-sm" placeholder="University Name"></div>
+          <div class="col-md-2"><label class="form-label small">Year</label><input type="text" name="year[]" value="{{ edu.year }}" class="form-control form-control-sm" placeholder="2023-2027"></div>
+          <div class="col-md-1"><label class="form-label small">Grade</label><input type="text" name="grade[]" value="{{ edu.grade }}" class="form-control form-control-sm" placeholder="8.5"></div>
+          <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+        </div>
+      {% endfor %}
+    </div>
+    <template id="education-list-template">
+      <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+        <div class="col-md-4"><label class="form-label small">Degree</label><input type="text" name="degree[]" class="form-control form-control-sm" placeholder="Degree / Program"></div>
+        <div class="col-md-4"><label class="form-label small">Institution</label><input type="text" name="institution[]" class="form-control form-control-sm" placeholder="Institution"></div>
+        <div class="col-md-2"><label class="form-label small">Year</label><input type="text" name="year[]" class="form-control form-control-sm" placeholder="2023-2027"></div>
+        <div class="col-md-1"><label class="form-label small">Grade</label><input type="text" name="grade[]" class="form-control form-control-sm" placeholder="CGPA"></div>
+        <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Experience -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Experience / Internships</h5>
+      <button type="button" class="btn btn-outline-primary btn-sm" data-repeater-add="experience-list"><i class="bi bi-plus-lg me-1"></i>Add Experience</button>
+    </div>
+    <div id="experience-list">
+      {% for exp in profile.experience %}
+        <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+          <div class="col-md-4"><label class="form-label small">Role / Title</label><input type="text" name="title[]" value="{{ exp.title }}" class="form-control form-control-sm"></div>
+          <div class="col-md-4"><label class="form-label small">Company</label><input type="text" name="company[]" value="{{ exp.company }}" class="form-control form-control-sm"></div>
+          <div class="col-md-3"><label class="form-label small">Duration</label><input type="text" name="duration[]" value="{{ exp.duration }}" class="form-control form-control-sm"></div>
+          <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+          <div class="col-12"><input type="text" name="description[]" value="{{ exp.description }}" class="form-control form-control-sm" placeholder="Key responsibilities..."></div>
+        </div>
+      {% endfor %}
+    </div>
+    <template id="experience-list-template">
+      <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+        <div class="col-md-4"><label class="form-label small">Role / Title</label><input type="text" name="title[]" class="form-control form-control-sm" placeholder="Intern / Developer"></div>
+        <div class="col-md-4"><label class="form-label small">Company</label><input type="text" name="company[]" class="form-control form-control-sm" placeholder="Organization"></div>
+        <div class="col-md-3"><label class="form-label small">Duration</label><input type="text" name="duration[]" class="form-control form-control-sm" placeholder="May 2026 - Jul 2026"></div>
+        <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+        <div class="col-12"><input type="text" name="description[]" class="form-control form-control-sm" placeholder="Key responsibilities and achievements..."></div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Projects -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Projects</h5>
+      <button type="button" class="btn btn-outline-primary btn-sm" data-repeater-add="projects-list"><i class="bi bi-plus-lg me-1"></i>Add Project</button>
+    </div>
+    <div id="projects-list">
+      {% for proj in profile.projects %}
+        <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+          <div class="col-md-4"><label class="form-label small">Project Name</label><input type="text" name="name[]" value="{{ proj.name }}" class="form-control form-control-sm"></div>
+          <div class="col-md-4"><label class="form-label small">Tech Stack</label><input type="text" name="tech_stack[]" value="{{ proj.tech_stack }}" class="form-control form-control-sm"></div>
+          <div class="col-md-3"><label class="form-label small">URL</label><input type="text" name="url[]" value="{{ proj.url }}" class="form-control form-control-sm"></div>
+          <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+          <div class="col-12"><input type="text" name="description[]" value="{{ proj.description }}" class="form-control form-control-sm" placeholder="Project summary..."></div>
+        </div>
+      {% endfor %}
+    </div>
+    <template id="projects-list-template">
+      <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+        <div class="col-md-4"><label class="form-label small">Project Name</label><input type="text" name="name[]" class="form-control form-control-sm" placeholder="Project title"></div>
+        <div class="col-md-4"><label class="form-label small">Tech Stack</label><input type="text" name="tech_stack[]" class="form-control form-control-sm" placeholder="Python, Flask, Bootstrap"></div>
+        <div class="col-md-3"><label class="form-label small">URL</label><input type="text" name="url[]" class="form-control form-control-sm" placeholder="https://github.com/..."></div>
+        <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+        <div class="col-12"><input type="text" name="description[]" class="form-control form-control-sm" placeholder="Brief project description..."></div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Certifications -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Certifications</h5>
+      <button type="button" class="btn btn-outline-primary btn-sm" data-repeater-add="cert-list"><i class="bi bi-plus-lg me-1"></i>Add Certification</button>
+    </div>
+    <div id="cert-list">
+      {% for cert in profile.certifications %}
+        <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+          <div class="col-md-5"><label class="form-label small">Certification Name</label><input type="text" name="name[]" value="{{ cert.name }}" class="form-control form-control-sm"></div>
+          <div class="col-md-4"><label class="form-label small">Issuer</label><input type="text" name="issuer[]" value="{{ cert.issuer }}" class="form-control form-control-sm"></div>
+          <div class="col-md-2"><label class="form-label small">Year</label><input type="text" name="year[]" value="{{ cert.year }}" class="form-control form-control-sm"></div>
+          <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+        </div>
+      {% endfor %}
+    </div>
+    <template id="cert-list-template">
+      <div class="row g-2 align-items-end border rounded-3 p-3 mb-2" data-repeater-row>
+        <div class="col-md-5"><label class="form-label small">Certification Name</label><input type="text" name="name[]" class="form-control form-control-sm" placeholder="Certification title"></div>
+        <div class="col-md-4"><label class="form-label small">Issuer</label><input type="text" name="issuer[]" class="form-control form-control-sm" placeholder="Coursera / AWS / Google"></div>
+        <div class="col-md-2"><label class="form-label small">Year</label><input type="text" name="year[]" class="form-control form-control-sm" placeholder="2026"></div>
+        <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger btn-sm" data-repeater-remove><i class="bi bi-trash"></i></button></div>
+      </div>
+    </template>
+  </div>
+
+  <div class="d-flex gap-2">
+    {{ form.submit(class="btn btn-primary px-4") }}
+    <a href="{{ url_for('student.profile') }}" class="btn btn-light">Cancel</a>
+  </div>
+</form>
+{% endblock %}

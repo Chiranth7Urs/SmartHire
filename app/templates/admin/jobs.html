@@ -1,0 +1,65 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Manage Jobs – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Manage Job Postings</h1>
+    <p class="text-muted small mb-0">Moderate all job openings across the platform.</p>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search title or company...">
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      <option value="open" {% if status == 'open' %}selected{% endif %}>Open</option>
+      <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  </form>
+</div>
+
+<div class="card-modern overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Job Title</th>
+          <th>Company</th>
+          <th>Type</th>
+          <th>Applicants</th>
+          <th>Status</th>
+          <th class="text-end pe-4">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in jobs %}
+          <tr>
+            <td class="ps-4">
+              <a href="{{ url_for('public.job_detail', job_id=j.id) }}" class="fw-semibold text-decoration-none">{{ j.title }}</a>
+              <div class="small text-muted">{{ j.location }}</div>
+            </td>
+            <td class="small">{{ j.company_name }}</td>
+            <td class="small">{{ j.job_type }}</td>
+            <td class="small">{{ j.applicant_count }}</td>
+            <td><span class="badge text-bg-{{ 'success' if j.status == 'open' else 'secondary' }}">{{ j.status|title }}</span></td>
+            <td class="text-end pe-4">
+              <div class="d-inline-flex gap-1">
+                <form method="post" action="{{ url_for('admin.toggle_job_status', job_id=j.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-secondary btn-sm">{{ 'Close' if j.status == 'open' else 'Reopen' }}</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.delete_job', job_id=j.id) }}" onsubmit="return confirm('Delete this job posting permanently?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No jobs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

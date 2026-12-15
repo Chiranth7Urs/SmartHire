@@ -1,0 +1,133 @@
+{% extends "student/student_base.html" %}
+{% block title %}My Profile – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Professional Profile</h1>
+    <p class="text-muted small mb-0">Profile completeness: <strong>{{ profile.completion_percentage }}%</strong></p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('student.resume') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Manage Resume</a>
+    <a href="{{ url_for('student.edit_profile') }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-modern p-4 mb-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="brand-mark" style="width: 56px; height: 56px; font-size: 1.4rem;">
+          {{ current_user.full_name[:1]|upper }}
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ current_user.full_name }}</h5>
+          <div class="small text-muted">{{ current_user.email }}</div>
+        </div>
+      </div>
+      <p class="small fw-medium text-primary mb-2">{{ profile.headline or "Add a professional headline" }}</p>
+      <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ profile.location or "Location not specified" }}</div>
+      <div class="small text-muted mb-3"><i class="bi bi-telephone me-1"></i>{{ profile.phone or "Phone not specified" }}</div>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if profile.linkedin_url %}
+          <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"><i class="bi bi-linkedin me-1"></i>LinkedIn</a>
+        {% endif %}
+        {% if profile.github_url %}
+          <a href="{{ profile.github_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"><i class="bi bi-github me-1"></i>GitHub</a>
+        {% endif %}
+        {% if profile.portfolio_url %}
+          <a href="{{ profile.portfolio_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"><i class="bi bi-globe me-1"></i>Portfolio</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-2">Resume Status</h6>
+      {% if profile.resume_filename %}
+        <p class="small text-success mb-2"><i class="bi bi-check-circle-fill me-1"></i>{{ profile.resume_original_name }}</p>
+        <a href="{{ url_for('student.download_resume') }}" class="btn btn-outline-primary btn-sm w-100">Download PDF Resume</a>
+      {% else %}
+        <p class="small text-muted mb-2">No resume uploaded yet.</p>
+        <a href="{{ url_for('student.resume') }}" class="btn btn-primary btn-sm w-100">Upload Resume</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-2">About</h5>
+      <p class="text-secondary mb-0">{{ profile.bio or "No summary added yet. Edit your profile to introduce yourself to recruiters." }}</p>
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Skills</h5>
+      {% if profile.skills_list %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for sk in profile.skills_list %}
+            <span class="skill-pill">{{ sk }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No skills added yet. Adding skills enables smart job matching.</p>
+      {% endif %}
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Education</h5>
+      {% for edu in profile.education %}
+        <div class="border-start border-3 border-primary ps-3 mb-3">
+          <div class="fw-semibold">{{ edu.degree }}</div>
+          <div class="small text-muted">{{ edu.institution }} &middot; {{ edu.year }}{% if edu.grade %} &middot; {{ edu.grade }}{% endif %}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No education entries added yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h5 class="fw-bold mb-3">Experience</h5>
+      {% for exp in profile.experience %}
+        <div class="border-start border-3 border-success ps-3 mb-3">
+          <div class="fw-semibold">{{ exp.title }} <span class="text-muted fw-normal">at {{ exp.company }}</span></div>
+          <div class="small text-muted mb-1">{{ exp.duration }}</div>
+          <p class="small text-secondary mb-0">{{ exp.description }}</p>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No work or internship experience added yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card-modern p-4 h-100">
+          <h5 class="fw-bold mb-3">Projects</h5>
+          {% for proj in profile.projects %}
+            <div class="mb-3">
+              <div class="fw-semibold">{{ proj.name }}</div>
+              {% if proj.tech_stack %}<div class="small text-primary">{{ proj.tech_stack }}</div>{% endif %}
+              <p class="small text-muted mb-1">{{ proj.description }}</p>
+              {% if proj.url %}<a href="{{ proj.url }}" target="_blank" rel="noopener" class="small">View Project</a>{% endif %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No projects added yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card-modern p-4 h-100">
+          <h5 class="fw-bold mb-3">Certifications</h5>
+          {% for cert in profile.certifications %}
+            <div class="mb-2">
+              <div class="fw-semibold small">{{ cert.name }}</div>
+              <div class="small text-muted">{{ cert.issuer }}{% if cert.year %} &middot; {{ cert.year }}{% endif %}</div>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No certifications added yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

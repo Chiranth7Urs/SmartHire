@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Registration – SmartHire{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card-modern p-4 p-lg-5">
+        <span class="badge text-bg-success mb-2">Recruiter / Employer</span>
+        <h1 class="h4 fw-bold mb-1">Create Your Recruiter Account</h1>
+        <p class="small text-muted mb-4">Publish job openings, inspect applicant skill matches, and manage hiring pipelines.</p>
+
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.full_name.label(class="form-label fw-semibold") }}
+              {{ form.full_name(class="form-control", placeholder="Your full name") }}
+              {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.email.label(class="form-label fw-semibold") }}
+              {{ form.email(class="form-control", placeholder="hr@company.com") }}
+              {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.company_name.label(class="form-label fw-semibold") }}
+              {{ form.company_name(class="form-control", placeholder="Company name") }}
+              {% for err in form.company_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.company_location.label(class="form-label fw-semibold") }}
+              {{ form.company_location(class="form-control", placeholder="City, Country") }}
+              {% for err in form.company_location.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              {{ form.company_website.label(class="form-label fw-semibold") }}
+              {{ form.company_website(class="form-control", placeholder="https://company.com") }}
+              {% for err in form.company_website.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.password.label(class="form-label fw-semibold") }}
+              {{ form.password(class="form-control", placeholder="Min. 8 characters") }}
+              {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.confirm_password.label(class="form-label fw-semibold") }}
+              {{ form.confirm_password(class="form-control", placeholder="Repeat password") }}
+              {% for err in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12 d-grid mt-2">
+              {{ form.submit(class="btn btn-primary py-2 fw-semibold") }}
+            </div>
+          </div>
+        </form>
+
+        <div class="text-center small text-muted mt-4">
+          Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a> &middot;
+          Looking for jobs? <a href="{{ url_for('auth.register_student') }}">Register as Student</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

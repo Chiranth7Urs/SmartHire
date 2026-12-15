@@ -1,0 +1,169 @@
+{% extends "recruiter/recruiter_base.html" %}
+{% block title %}Recruiter Dashboard – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ profile.company_name }}</h1>
+    <p class="text-muted small mb-0">Welcome back, {{ current_user.full_name }} &middot; Manage your openings and review applicants.</p>
+  </div>
+  <a href="{{ url_for('recruiter.create_job') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Post New Job</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Active Job Postings</span>
+        <span class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-briefcase"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.active_jobs }}</div>
+      <div class="small text-muted">Out of {{ stats.total_jobs }} total jobs</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Total Applicants</span>
+        <span class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.total_applicants }}</div>
+      <div class="small text-muted">Across all openings</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Pending Review</span>
+        <span class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.pending_applications }}</div>
+      <div class="small text-muted">Awaiting action</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Shortlisted / Hired</span>
+        <span class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.shortlisted_candidates }}</div>
+      <div class="small text-muted">Top candidates selected</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">Applicants per Job Posting</h5>
+      <div style="height: 240px;">
+        <canvas id="recruiterJobChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">Application Pipeline</h5>
+      <div style="height: 240px;">
+        <canvas id="recruiterStatusChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recently Posted Jobs</h5>
+        <a href="{{ url_for('recruiter.manage_jobs') }}" class="small text-decoration-none">Manage all</a>
+      </div>
+      {% for job in recent_jobs %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div>
+            <div class="fw-semibold">{{ job.title }}</div>
+            <div class="small text-muted">{{ job.job_type }} &middot; {{ job.applicant_count }} applicant(s)</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge text-bg-{{ 'success' if job.status == 'open' else 'secondary' }}">{{ job.status|title }}</span>
+            <a href="{{ url_for('recruiter.applicants', job_id=job.id) }}" class="btn btn-light btn-sm">Applicants</a>
+          </div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No jobs posted yet. <a href="{{ url_for('recruiter.create_job') }}">Create your first job</a>.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Applications</h5>
+        <a href="{{ url_for('recruiter.applicants') }}" class="small text-decoration-none">View all</a>
+      </div>
+      {% for app in recent_applications %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div>
+            <div class="fw-semibold">{{ app.student.full_name }}</div>
+            <div class="small text-muted">{{ app.job.title }} &middot; Match: {{ app.match_score|int if app.match_score is not none else 'N/A' }}%</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge text-bg-{{ app.status_badge }}">{{ app.status_label }}</span>
+            <a href="{{ url_for('recruiter.applicant_detail', app_id=app.id) }}" class="btn btn-outline-primary btn-sm">Review</a>
+          </div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No applications received yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const jobCtx = document.getElementById("recruiterJobChart");
+  if (jobCtx) {
+    new Chart(jobCtx, {
+      type: "bar",
+      data: {
+        labels: {{ job_applicant_labels|tojson }},
+        datasets: [{
+          label: "Applicants",
+          data: {{ job_applicant_counts|tojson }},
+          backgroundColor: "#2563eb",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+
+  const stCtx = document.getElementById("recruiterStatusChart");
+  if (stCtx) {
+    new Chart(stCtx, {
+      type: "doughnut",
+      data: {
+        labels: {{ status_counts.keys()|list|tojson }},
+        datasets: [{
+          data: {{ status_counts.values()|list|tojson }},
+          backgroundColor: ["#64748b", "#0ea5e9", "#2563eb", "#10b981", "#ef4444"],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

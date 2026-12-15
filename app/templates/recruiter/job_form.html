@@ -1,0 +1,67 @@
+{% extends "recruiter/recruiter_base.html" %}
+{% block title %}{{ 'Edit Job' if mode == 'edit' else 'Create Job' }} – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ 'Edit Job Posting' if mode == 'edit' else 'Create New Job Posting' }}</h1>
+    <p class="text-muted small mb-0">Specify clear required skills so students see accurate skill-match percentages.</p>
+  </div>
+  <a href="{{ url_for('recruiter.manage_jobs') }}" class="btn btn-outline-secondary btn-sm">Back to Jobs</a>
+</div>
+
+<div class="card-modern p-4">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-8">
+        {{ form.title.label(class="form-label fw-semibold") }}
+        {{ form.title(class="form-control", placeholder="e.g., Junior Python & Flask Developer") }}
+        {% for err in form.title.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.job_type.label(class="form-label fw-semibold") }}
+        {{ form.job_type(class="form-select") }}
+      </div>
+      <div class="col-md-4">
+        {{ form.experience_level.label(class="form-label fw-semibold") }}
+        {{ form.experience_level(class="form-select") }}
+      </div>
+      <div class="col-md-4">
+        {{ form.location.label(class="form-label fw-semibold") }}
+        {{ form.location(class="form-control", placeholder="e.g., Bengaluru / Remote") }}
+        {% for err in form.location.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.salary_range.label(class="form-label fw-semibold") }}
+        {{ form.salary_range(class="form-control", placeholder="e.g., 6 - 8 LPA or 25,000/month") }}
+      </div>
+      <div class="col-md-8">
+        {{ form.required_skills.label(class="form-label fw-semibold") }}
+        {{ form.required_skills(class="form-control", placeholder="Python, Flask, SQL, REST API, Git") }}
+        <div class="form-text">Comma-separated list of skills used by SmartHire skill matching.</div>
+      </div>
+      <div class="col-md-2">
+        {{ form.deadline.label(class="form-label fw-semibold") }}
+        {{ form.deadline(class="form-control", type="date") }}
+      </div>
+      <div class="col-md-2">
+        {{ form.status.label(class="form-label fw-semibold") }}
+        {{ form.status(class="form-select") }}
+      </div>
+      <div class="col-12">
+        {{ form.description.label(class="form-label fw-semibold") }}
+        {{ form.description(class="form-control", rows=5, placeholder="Describe role responsibilities, team, and day-to-day work...") }}
+        {% for err in form.description.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="col-12">
+        {{ form.requirements.label(class="form-label fw-semibold") }}
+        {{ form.requirements(class="form-control", rows=3, placeholder="Minimum qualifications, degree requirements, or preferred tools...") }}
+      </div>
+      <div class="col-12">
+        {{ form.submit(class="btn btn-primary px-4") }}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

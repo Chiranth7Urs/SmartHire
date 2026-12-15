@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs – SmartHire{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Browse Job Opportunities</h1>
+    <p class="text-muted mb-0">Search and filter open positions by title, company, location, job type, or required skill.</p>
+  </div>
+
+  <form method="get" action="{{ url_for('public.browse_jobs') }}" class="card-modern p-3 mb-4">
+    <div class="row g-2">
+      <div class="col-md-3">
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Keyword or title...">
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="company" value="{{ filters.company }}" class="form-control" placeholder="Company">
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="location" value="{{ filters.location }}" class="form-control" placeholder="Location">
+      </div>
+      <div class="col-md-2">
+        <select name="job_type" class="form-select">
+          <option value="">All Job Types</option>
+          {% for jt in job_types %}
+            <option value="{{ jt }}" {% if filters.job_type == jt %}selected{% endif %}>{{ jt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="skill" value="{{ filters.skill }}" class="form-control" placeholder="Skill (e.g. Python)">
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
+      </div>
+    </div>
+    {% if filters.q or filters.company or filters.location or filters.job_type or filters.skill %}
+      <div class="mt-2">
+        <a href="{{ url_for('public.browse_jobs') }}" class="small text-decoration-none"><i class="bi bi-x-circle me-1"></i>Clear all filters</a>
+      </div>
+    {% endif %}
+  </form>
+
+  <div class="mb-3 small text-muted">Showing <strong>{{ jobs|length }}</strong> open position{{ 's' if jobs|length != 1 else '' }}</div>
+
+  {% if jobs %}
+    <div class="row g-4">
+      {% for job in jobs %}
+        {% set match_info = match_map.get(job.id) %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-modern card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-start gap-3 mb-3">
+              <div class="company-logo-box">
+                {% if job.company_logo %}
+                  <img src="{{ url_for('static', filename='uploads/logos/' + job.company_logo) }}" alt="{{ job.company_name }}">
+                {% else %}
+                  {{ job.company_name[:2]|upper }}
+                {% endif %}
+              </div>
+              <div class="min-w-0 flex-grow-1">
+                <h5 class="h6 fw-bold mb-1">{{ job.title }}</h5>
+                <div class="small text-muted">{{ job.company_name }}</div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3 small text-muted">
+              <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+              <span class="badge text-bg-light border">{{ job.job_type }}</span>
+              {% if job.salary_range %}
+                <span class="badge text-bg-light border">{{ job.salary_range }}</span>
+              {% endif %}
+            </div>
+
+            {% if match_info %}
+              {% include 'components/_match_bar.html' %}
+            {% endif %}
+
+            <p class="small text-secondary flex-grow-1">{{ job.description[:130] }}{% if job.description|length > 130 %}...{% endif %}</p>
+
+            <div class="mb-3">
+              {% for sk in job.required_skills_list[:4] %}
+                <span class="skill-pill me-1 mb-1">{{ sk }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-outline-primary btn-sm flex-grow-1">View Details</a>
+              {% if job.id in applied_job_ids %}
+                <span class="btn btn-success btn-sm disabled"><i class="bi bi-check2 me-1"></i>Applied</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-modern p-5 text-center">
+      <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+      <h5 class="fw-bold">No matching jobs found</h5>
+      <p class="text-muted mb-3">Try broadening your keywords or clearing some filters.</p>
+      <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-primary btn-sm">Reset Filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

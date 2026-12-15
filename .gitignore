@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Database files
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded user files (resumes & private logos)
+app/static/uploads/resumes/*
+!app/static/uploads/resumes/.gitkeep
+app/static/uploads/logos/*
+!app/static/uploads/logos/.gitkeep
+uploads/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,112 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Admin Dashboard – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Administrator Dashboard</h1>
+  <p class="text-muted small mb-0">Platform-wide overview of users, recruiters, job postings, and application activity.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="small text-muted fw-semibold">Registered Students</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.total_students }}</div>
+      <div class="small text-muted">{{ stats.total_users }} total accounts</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="small text-muted fw-semibold">Recruiters</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.total_recruiters }}</div>
+      <div class="small text-muted">{{ stats.active_users }} active platform users</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="small text-muted fw-semibold">Job Postings</div>
+      <div class="fs-3 fw-bold">{{ stats.total_jobs }}</div>
+      <div class="small text-muted">{{ stats.open_jobs }} currently open</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="small text-muted fw-semibold">Applications</div>
+      <div class="fs-3 fw-bold text-info">{{ stats.total_applications }}</div>
+      <div class="small text-muted">{{ stats.shortlisted_applications }} shortlisted / hired</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">Application Outcomes</h5>
+      <div style="height: 230px;"><canvas id="adminAppChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h5 class="fw-bold mb-3">Jobs by Employment Type</h5>
+      <div style="height: 230px;"><canvas id="adminJobChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Recent Registrations</h5>
+      {% for u in recent_users %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div>
+            <div class="fw-semibold">{{ u.full_name }}</div>
+            <div class="small text-muted">{{ u.email }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <span class="badge text-bg-light border text-capitalize">{{ u.role }}</span>
+            <span class="badge text-bg-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Recent Job Postings</h5>
+      {% for j in recent_jobs %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div>
+            <div class="fw-semibold">{{ j.title }}</div>
+            <div class="small text-muted">{{ j.company_name }} &middot; {{ j.location }}</div>
+          </div>
+          <span class="badge text-bg-{{ 'success' if j.status == 'open' else 'secondary' }}">{{ j.status|title }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  new Chart(document.getElementById("adminAppChart"), {
+    type: "doughnut",
+    data: {
+      labels: {{ app_status_counts.keys()|list|tojson }},
+      datasets: [{ data: {{ app_status_counts.values()|list|tojson }}, backgroundColor: ["#64748b", "#0ea5e9", "#2563eb", "#ef4444", "#10b981"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+  new Chart(document.getElementById("adminJobChart"), {
+    type: "bar",
+    data: {
+      labels: {{ job_type_counts.keys()|list|tojson }},
+      datasets: [{ label: "Jobs", data: {{ job_type_counts.values()|list|tojson }}, backgroundColor: "#2563eb", borderRadius: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+});
+</script>
+{% endblock %}

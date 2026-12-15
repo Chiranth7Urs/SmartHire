@@ -1,0 +1,22 @@
+{% extends "dashboard_base.html" %}
+
+{% block sidebar_links %}
+  <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+    <i class="bi bi-speedometer2"></i>Dashboard
+  </a>
+  <a class="nav-link {% if request.endpoint == 'admin.manage_students' %}active{% endif %}" href="{{ url_for('admin.manage_students') }}">
+    <i class="bi bi-mortarboard"></i>Manage Students
+  </a>
+  <a class="nav-link {% if request.endpoint == 'admin.manage_recruiters' %}active{% endif %}" href="{{ url_for('admin.manage_recruiters') }}">
+    <i class="bi bi-building"></i>Manage Recruiters
+  </a>
+  <a class="nav-link {% if request.endpoint == 'admin.manage_jobs' %}active{% endif %}" href="{{ url_for('admin.manage_jobs') }}">
+    <i class="bi bi-briefcase"></i>Manage Jobs
+  </a>
+  <a class="nav-link {% if request.endpoint == 'admin.manage_applications' %}active{% endif %}" href="{{ url_for('admin.manage_applications') }}">
+    <i class="bi bi-file-text"></i>Manage Applications
+  </a>
+  <a class="nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}" href="{{ url_for('admin.analytics') }}">
+    <i class="bi bi-graph-up"></i>Platform Analytics
+  </a>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}About SmartHire – Intelligent Recruitment Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card-modern p-4 p-lg-5 mb-4">
+    <span class="badge text-bg-primary mb-2">About the Platform</span>
+    <h1 class="h2 fw-bold mb-3">About SmartHire</h1>
+    <p class="lead text-secondary">
+      SmartHire is an Intelligent Recruitment Management System engineered to bridge students, recruiters, and administrators in one cohesive, transparent hiring platform.
+    </p>
+    <hr class="my-4">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h2 class="h5 fw-bold"><i class="bi bi-calculator text-primary me-2"></i>Explainable Rule-Based Skill Matching</h2>
+        <p class="text-muted">
+          Instead of black-box guesses, SmartHire computes a clear, transparent match percentage for every job by normalizing both student skills and job requirements (trimming whitespace and comparing case-insensitively):
+        </p>
+        <div class="p-3 rounded-3 bg-light border small font-monospace">
+          Match % = (Matched Required Skills / Total Required Skills) &times; 100
+        </div>
+        <p class="text-muted small mt-2 mb-0">
+          Students immediately see which skills they already match and which skills they need to develop before applying.
+        </p>
+      </div>
+      <div class="col-md-6">
+        <h2 class="h5 fw-bold"><i class="bi bi-layers text-success me-2"></i>Architecture &amp; Security</h2>
+        <ul class="text-muted small mb-0">
+          <li class="mb-2">Modular Flask application factory with dedicated blueprints for Public, Auth, Student, Recruiter, Admin, and REST APIs (<code>/api/v1/</code>).</li>
+          <li class="mb-2">SQLAlchemy relational schema enforcing unique job applications, ownership boundaries, and clean cascading rules.</li>
+          <li class="mb-2">Server-side role-based access control, Werkzeug password hashing, CSRF protection, and validated private PDF resume storage.</li>
+          <li>Interactive Chart.js analytics across Student, Recruiter, and Admin dashboards.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

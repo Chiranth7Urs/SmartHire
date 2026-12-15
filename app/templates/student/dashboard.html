@@ -1,0 +1,178 @@
+{% extends "student/student_base.html" %}
+{% block title %}Student Dashboard – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Welcome, {{ current_user.full_name }}</h1>
+    <p class="text-muted small mb-0">{{ profile.headline or "Complete your profile to maximize skill-based job recommendations." }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('student.edit_profile') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+    <a href="{{ url_for('student.recommended_jobs') }}" class="btn btn-primary btn-sm"><i class="bi bi-stars me-1"></i>Recommended Jobs</a>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Profile Completion</span>
+        <span class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-person-check"></i></span>
+      </div>
+      <div class="fs-3 fw-bold mb-2">{{ stats.completion }}%</div>
+      <div class="progress" style="height: 6px;">
+        <div class="progress-bar bg-primary" style="width: {{ stats.completion }}%;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Total Applications</span>
+        <span class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-send"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.total_applications }}</div>
+      <div class="small text-muted">Submitted across roles</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Pending / Review</span>
+        <span class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.pending_applications }}</div>
+      <div class="small text-muted">Awaiting recruiter update</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted fw-semibold">Shortlisted / Hired</span>
+        <span class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-award"></i></span>
+      </div>
+      <div class="fs-3 fw-bold">{{ stats.shortlisted_applications }}</div>
+      <div class="small text-muted">Positive outcomes</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recommended Jobs -->
+  <div class="col-lg-8">
+    <div class="card-modern p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Recommended Jobs Based on Your Skills</h2>
+          <p class="small text-muted mb-0">Calculated transparently from your profile skills vs. job requirements</p>
+        </div>
+        <a href="{{ url_for('student.recommended_jobs') }}" class="btn btn-outline-primary btn-sm">View All</a>
+      </div>
+
+      {% if recommended_jobs %}
+        <div class="row g-3">
+          {% for item in recommended_jobs %}
+            {% set job = item.job %}
+            {% set match_info = item.match %}
+            <div class="col-md-6">
+              <div class="border rounded-3 p-3 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <h6 class="fw-bold mb-0">{{ job.title }}</h6>
+                    <div class="small text-muted">{{ job.company_name }} &middot; {{ job.location }}</div>
+                  </div>
+                  <span class="badge text-bg-light border">{{ job.job_type }}</span>
+                </div>
+                {% include 'components/_match_bar.html' %}
+                <div class="small text-muted mb-3 flex-grow-1">{{ match_info.explanation }}</div>
+                <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-outline-primary btn-sm w-100">View &amp; Apply</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No open jobs available right now.</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Job Opportunities -->
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Job Opportunities</h2>
+        <a href="{{ url_for('student.browse_jobs') }}" class="small text-decoration-none">Browse all</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for job in recent_jobs %}
+          <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ job.title }}</div>
+              <div class="small text-muted">{{ job.company_name }} &middot; {{ job.location }} &middot; {{ job.job_type }}</div>
+            </div>
+            <span class="btn btn-light btn-sm">Open</span>
+          </a>
+        {% else %}
+          <div class="text-muted small">No recent openings found.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Chart + Notifications -->
+  <div class="col-lg-4">
+    <div class="card-modern p-4 mb-4">
+      <h2 class="h6 fw-bold mb-3">Application Status Overview</h2>
+      <div style="height: 220px;">
+        <canvas id="studentAppsChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Notifications</h2>
+        <a href="{{ url_for('student.notifications') }}" class="small text-decoration-none">All</a>
+      </div>
+      {% if recent_notifications %}
+        <div class="d-flex flex-column gap-2">
+          {% for n in recent_notifications %}
+            <div class="p-2 rounded-3 border {% if not n.is_read %}bg-primary bg-opacity-10 border-primary-subtle{% endif %}">
+              <div class="small fw-semibold">{{ n.title }}</div>
+              <div class="small text-muted">{{ n.message }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No notifications yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const ctx = document.getElementById("studentAppsChart");
+  if (!ctx) return;
+  const labels = {{ status_counts.keys()|list|tojson }};
+  const values = {{ status_counts.values()|list|tojson }};
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values,
+        backgroundColor: ["#64748b", "#0ea5e9", "#2563eb", "#10b981", "#ef4444"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom" } }
+    }
+  });
+});
+</script>
+{% endblock %}

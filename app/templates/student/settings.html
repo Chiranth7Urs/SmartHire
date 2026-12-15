@@ -1,0 +1,47 @@
+{% extends "student/student_base.html" %}
+{% block title %}Account Settings – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Account Settings</h1>
+  <p class="text-muted small mb-0">Manage your password and account status.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Change Password</h5>
+      <form method="post" novalidate>
+        {{ password_form.hidden_tag() }}
+        <div class="mb-3">
+          {{ password_form.current_password.label(class="form-label fw-semibold") }}
+          {{ password_form.current_password(class="form-control") }}
+          {% for err in password_form.current_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ password_form.new_password.label(class="form-label fw-semibold") }}
+          {{ password_form.new_password(class="form-control") }}
+          {% for err in password_form.new_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ password_form.confirm_password.label(class="form-label fw-semibold") }}
+          {{ password_form.confirm_password(class="form-control") }}
+          {% for err in password_form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        {{ password_form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4 border-danger-subtle">
+      <h5 class="fw-bold text-danger mb-2">Deactivate Account</h5>
+      <p class="small text-muted mb-3">Deactivating your account signs you out and prevents login until an administrator reactivates it.</p>
+      <form method="post" action="{{ url_for('student.deactivate_account') }}" onsubmit="return confirm('Are you sure you want to deactivate your account?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger">Deactivate My Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sign In – SmartHire{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card-modern p-4 p-lg-5">
+        <div class="text-center mb-4">
+          <div class="brand-mark mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.35rem;">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+          <h1 class="h4 fw-bold">Sign in to SmartHire</h1>
+          <p class="small text-muted mb-0">Access your Student, Recruiter, or Administrator workspace</p>
+        </div>
+
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class="form-label fw-semibold") }}
+            {{ form.email(class="form-control", placeholder="name@example.com") }}
+            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.password.label(class="form-label fw-semibold") }}
+            {{ form.password(class="form-control", placeholder="Enter your password") }}
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-4 form-check">
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label small") }}
+          </div>
+          <div class="d-grid">
+            {{ form.submit(class="btn btn-primary py-2 fw-semibold") }}
+          </div>
+        </form>
+
+        <hr class="my-4">
+        <div class="text-center small text-muted">
+          New to SmartHire?
+          <div class="mt-2 d-flex justify-content-center gap-2">
+            <a href="{{ url_for('auth.register_student') }}" class="btn btn-outline-primary btn-sm">Student Sign Up</a>
+            <a href="{{ url_for('auth.register_recruiter') }}" class="btn btn-outline-secondary btn-sm">Recruiter Sign Up</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}SmartHire – Intelligent Recruitment Management System{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary px-3 py-2 mb-3 fw-semibold">
+          <i class="bi bi-check2-circle me-1"></i>Transparent Skill-Based Job Matching
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.025em;">
+          Connect Talent with Opportunity — Clearly &amp; Efficiently.
+        </h1>
+        <p class="lead text-secondary mb-4">
+          SmartHire brings students, recruiters, and placement administrators onto one structured platform with explainable skill-match scoring, PDF resume management, and real-time application tracking.
+        </p>
+
+        <form action="{{ url_for('public.browse_jobs') }}" method="get" class="card-modern p-2 mb-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <input type="text" name="q" class="form-control border-0" placeholder="Job title, skill, or company...">
+            </div>
+            <div class="col-md-4">
+              <input type="text" name="location" class="form-control border-0" placeholder="Location or Remote">
+            </div>
+            <div class="col-md-3 d-grid">
+              <button type="submit" class="btn btn-primary fw-semibold">
+                <i class="bi bi-search me-1"></i>Search Jobs
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register_student') }}" class="btn btn-primary px-4">
+              <i class="bi bi-mortarboard me-1"></i>Join as Student
+            </a>
+            <a href="{{ url_for('auth.register_recruiter') }}" class="btn btn-outline-primary px-4">
+              <i class="bi bi-building me-1"></i>Hire Talent
+            </a>
+          {% else %}
+            <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-primary px-4">Explore Open Roles</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card-modern p-4">
+          <h6 class="fw-bold text-uppercase small text-muted mb-3">Platform Snapshot</h6>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-light">
+                <div class="fs-3 fw-bold text-primary">{{ stats.open_jobs }}</div>
+                <div class="small text-muted">Active Job Openings</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-light">
+                <div class="fs-3 fw-bold text-success">{{ stats.companies }}</div>
+                <div class="small text-muted">Verified Employers</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-light">
+                <div class="fs-3 fw-bold text-dark">{{ stats.students }}</div>
+                <div class="small text-muted">Registered Students</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-light">
+                <div class="fs-3 fw-bold text-info">{{ stats.applications }}</div>
+                <div class="small text-muted">Applications Tracked</div>
+              </div>
+            </div>
+          </div>
+          <hr>
+          <div class="small text-muted">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            Role-based access, secure PDF validation, and transparent rule-based skill matching.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="h4 fw-bold mb-1">Latest Job Opportunities</h2>
+      <p class="text-muted small mb-0">Explore active openings from partner employers</p>
+    </div>
+    <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-outline-primary btn-sm">View All Jobs <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+
+  {% if featured_jobs %}
+    <div class="row g-4">
+      {% for job in featured_jobs %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-modern card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-start gap-3 mb-3">
+              <div class="company-logo-box">
+                {% if job.company_logo %}
+                  <img src="{{ url_for('static', filename='uploads/logos/' + job.company_logo) }}" alt="{{ job.company_name }}">
+                {% else %}
+                  {{ job.company_name[:2]|upper }}
+                {% endif %}
+              </div>
+              <div class="min-w-0">
+                <h5 class="h6 fw-bold mb-1 text-truncate">{{ job.title }}</h5>
+                <div class="small text-muted text-truncate">{{ job.company_name }}</div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3 small text-muted">
+              <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+              <span class="badge text-bg-light border">{{ job.job_type }}</span>
+            </div>
+            <p class="small text-secondary flex-grow-1">{{ job.description[:120] }}{% if job.description|length > 120 %}...{% endif %}</p>
+            <div class="mb-3">
+              {% for skill in job.required_skills_list[:4] %}
+                <span class="skill-pill me-1 mb-1">{{ skill }}</span>
+              {% endfor %}
+            </div>
+            <a href="{{ url_for('public.job_detail', job_id=job.id) }}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-modern p-5 text-center text-muted">No open jobs available right now.</div>
+  {% endif %}
+</section>
+
+<section class="bg-white border-top py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="h4 fw-bold">Built for Every Recruitment Role</h2>
+      <p class="text-muted small">Dedicated workflows for students, recruiters, and platform administrators</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card-modern p-4 h-100">
+          <div class="stat-icon bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-mortarboard"></i></div>
+          <h3 class="h6 fw-bold">For Students &amp; Job Seekers</h3>
+          <p class="small text-muted mb-0">Build structured profiles, upload PDF resumes, inspect exact matched and missing skills per job, and track application statuses in real time.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-modern p-4 h-100">
+          <div class="stat-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-building"></i></div>
+          <h3 class="h6 fw-bold">For Recruiters &amp; Employers</h3>
+          <p class="small text-muted mb-0">Publish openings with required skills, review applicant profiles and resumes, shortlist top matches, and view recruitment analytics.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-modern p-4 h-100">
+          <div class="stat-icon bg-dark bg-opacity-10 text-dark mb-3"><i class="bi bi-shield-check"></i></div>
+          <h3 class="h6 fw-bold">For Administrators</h3>
+          <p class="small text-muted mb-0">Monitor platform-wide registrations, moderate accounts and job listings, and track hiring metrics with interactive charts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

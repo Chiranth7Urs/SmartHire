@@ -1,0 +1,32 @@
+{% extends "recruiter/recruiter_base.html" %}
+{% block title %}Recruiter Settings – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Account Settings</h1>
+  <p class="text-muted small mb-0">Update your recruiter account password.</p>
+</div>
+
+<div class="card-modern p-4" style="max-width: 540px;">
+  <h5 class="fw-bold mb-3">Change Password</h5>
+  <form method="post" novalidate>
+    {{ password_form.hidden_tag() }}
+    <div class="mb-3">
+      {{ password_form.current_password.label(class="form-label fw-semibold") }}
+      {{ password_form.current_password(class="form-control") }}
+      {% for err in password_form.current_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ password_form.new_password.label(class="form-label fw-semibold") }}
+      {{ password_form.new_password(class="form-control") }}
+      {% for err in password_form.new_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ password_form.confirm_password.label(class="form-label fw-semibold") }}
+      {{ password_form.confirm_password(class="form-control") }}
+      {% for err in password_form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+    </div>
+    {{ password_form.submit(class="btn btn-primary") }}
+  </form>
+</div>
+{% endblock %}

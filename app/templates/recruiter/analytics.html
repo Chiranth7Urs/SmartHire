@@ -1,0 +1,54 @@
+{% extends "recruiter/recruiter_base.html" %}
+{% block title %}Recruitment Analytics – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Recruitment Analytics</h1>
+  <p class="text-muted small mb-0">Live metrics across your job postings and candidate pipeline.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="small text-muted">Total Jobs</div><div class="fs-3 fw-bold">{{ stats.total_jobs }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="small text-muted">Total Applicants</div><div class="fs-3 fw-bold">{{ stats.total_applicants }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="small text-muted">Shortlisted / Hired</div><div class="fs-3 fw-bold text-success">{{ stats.shortlisted }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="small text-muted">Avg. Skill Match</div><div class="fs-3 fw-bold text-primary">{{ stats.avg_match_score }}%</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Applicants per Job Posting</h5>
+      <div style="height: 280px;"><canvas id="analyticsJobsChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3">Status Distribution</h5>
+      <div style="height: 280px;"><canvas id="analyticsStatusChart"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  new Chart(document.getElementById("analyticsJobsChart"), {
+    type: "bar",
+    data: {
+      labels: {{ job_labels|tojson }},
+      datasets: [{ label: "Applicants", data: {{ job_counts|tojson }}, backgroundColor: "#2563eb", borderRadius: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  new Chart(document.getElementById("analyticsStatusChart"), {
+    type: "pie",
+    data: {
+      labels: {{ status_counts.keys()|list|tojson }},
+      datasets: [{ data: {{ status_counts.values()|list|tojson }}, backgroundColor: ["#64748b", "#0ea5e9", "#2563eb", "#ef4444", "#10b981"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+});
+</script>
+{% endblock %}

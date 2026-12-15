@@ -1,0 +1,71 @@
+{% extends "recruiter/recruiter_base.html" %}
+{% block title %}Applicants – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">
+      {% if selected_job %}Applicants for {{ selected_job.title }}{% else %}All Applicants{% endif %}
+    </h1>
+    <p class="text-muted small mb-0">Review candidate profiles, skill-match percentages, and update application statuses.</p>
+  </div>
+  <form method="get" action="{{ url_for('recruiter.applicants') }}" class="d-flex flex-wrap gap-2">
+    <select name="job_id" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Job Postings</option>
+      {% for j in jobs %}
+        <option value="{{ j.id }}" {% if selected_job and selected_job.id == j.id %}selected{% endif %}>{{ j.title }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for st in allowed_statuses %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ status_labels[st] }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card-modern overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Candidate</th>
+          <th>Applied Position</th>
+          <th>Skill Match</th>
+          <th>Applied Date</th>
+          <th>Status</th>
+          <th class="text-end pe-4">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td class="ps-4">
+              <div class="fw-semibold">{{ app.student.full_name }}</div>
+              <div class="small text-muted">{{ app.student.email }}</div>
+            </td>
+            <td class="small">{{ app.job.title }}</td>
+            <td>
+              {% if app.match_score is not none %}
+                <span class="badge text-bg-light border">{{ app.match_score|int }}%</span>
+              {% else %}
+                <span class="small text-muted">N/A</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ app.applied_at.strftime('%b %d, %Y') }}</td>
+            <td><span class="badge text-bg-{{ app.status_badge }}">{{ app.status_label }}</span></td>
+            <td class="text-end pe-4">
+              <a href="{{ url_for('recruiter.applicant_detail', app_id=app.id) }}" class="btn btn-outline-primary btn-sm">Review Applicant</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">No applicants match the current filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

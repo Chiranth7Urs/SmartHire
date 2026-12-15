@@ -1,0 +1,53 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Manage Applications – SmartHire{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Manage Applications</h1>
+    <p class="text-muted small mb-0">Monitor all candidate applications submitted on SmartHire.</p>
+  </div>
+  <form method="get">
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for st in allowed_statuses %}
+        <option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ status_labels[st] }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card-modern overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th class="ps-4">Student</th>
+          <th>Job Title</th>
+          <th>Company</th>
+          <th>Match Score</th>
+          <th>Applied Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td class="ps-4">
+              <div class="fw-semibold">{{ app.student.full_name }}</div>
+              <div class="small text-muted">{{ app.student.email }}</div>
+            </td>
+            <td class="small fw-medium">{{ app.job.title }}</td>
+            <td class="small">{{ app.job.company_name }}</td>
+            <td class="small">{{ app.match_score|int if app.match_score is not none else 'N/A' }}%</td>
+            <td class="small text-muted">{{ app.applied_at.strftime('%b %d, %Y') }}</td>
+            <td><span class="badge text-bg-{{ app.status_badge }}">{{ app.status_label }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
